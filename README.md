@@ -17,10 +17,11 @@
 ```bash
 cd /home/d.sasaki/scratch/mom_experiments2/202611_cbed
 git clone https://github.com/dksasaki/NEUS25_COBALT_CBED 202611_nocbed
-cd 202611_nocbed
-git checkout exp/202611_nocbed
+cd 202611_cbed
+git checkout exp/202611_cbed
 ln -s /home/d.sasaki/schultz/d.sasaki/experiments/inputs_ref/20260622_consolidating_inputs/* INPUT
-ln -s /home/d.sasaki/schultz/d.sasaki/compilation/explorer/20260528_CBEDsinksource/builds/build/explorer-intel/ocean_ice/repro/MOM6SIS2 mom6
+ln -s /home/d.sasaki/scratch/compilation/patch_nh4/builds/build/explorer-intel/ocean_ice/repro/MOM6SIS2 mom6
+ln -sf ~/schultz/d.sasaki/km_scale_model/mom6cobalt_25th/20240723_zstar/tasks/202611_cbed_R2py/data1/cbed_results.nc cbed_init.nc
 ```
 
 ### What the wrapper needs from this run
