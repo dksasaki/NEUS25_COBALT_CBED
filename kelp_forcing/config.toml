@@ -1,0 +1,47 @@
+# Inputs for make_masks.py, which writes the data_override files of the kelp experiment.
+# Field names and scale factors live in templates/data_table.template.
+# Switch the cases on in configs/COBALT_input too (do_external_source / do_external_sink).
+
+[grid]
+static = "/home/d.sasaki/schultz/d.sasaki/experiments/inputs_ref/20260622_consolidating_inputs/19930101.ocean_static.nc"
+vgrid  = "/home/d.sasaki/schultz/d.sasaki/experiments/inputs_ref/20260622_consolidating_inputs/vgrid_75_2m.nc"
+
+[output]
+dir = "../INPUT"
+
+# make_ic.py: the kelp pools of the initial state (needed with do_external_source)
+[ic]
+cbed_kelp = true   # write INPUT/cbed_init_kelp.nc (cbed + zero kelp pools) and link INPUT/cbed_init.nc to it; needed only with do_cbed
+cbed = "/home/d.sasaki/schultz/d.sasaki/km_scale_model/mom6cobalt_25th/20240723_zstar/tasks/202611_cbed_R2py/data1/cbed_results.nc"   # CBED state to start from
+mom_override = "../configs/MOM_override.template"   # names GENERIC_TRACER_IC_FILE, which must hold ndet_kelp
+
+[time]
+# The file time axis must cover the whole run: data_override stops outside it.
+#
+# active (per case): any number of [start, end] windows (inclusive, may overlap); the forcing
+#   is rate inside them, 0 outside, and they must lie within start .. end. data_override
+#   interpolates between records, so each edge ramps over one record (a finer freq gives
+#   sharper edges).
+start    = "2018-01-01"
+end      = "2019-01-01"
+units    = "days since 1993-01-01"
+calendar = "gregorian"
+
+# Source: detritus (ndet, plus pdet/fedet via data_table) added to the bottom layer.
+[source]
+enabled = true
+file    = "mask_addition.nc"
+freq    = "D"                                         # pandas frequency of the time axis
+region  = { lon = [-70.5, -70.0], lat = [42.0, 42.5] } # deg; wet cells inside the box
+rate    = 1.0                                         # ndet_addition, before the data_table scale (1e-2)
+active  = [["2018-01-03", "2018-01-10"]]              # e.g. [["2018-03-01", "2018-03-15"], ["2018-05-01", "2018-06-30"]]
+
+# Sink: extra NO3 uptake (PO4/Fe via data_table) in every layer inside the depth range.
+[sink]
+enabled = false
+file    = "mask_e_juptake.nc"
+freq    = "MS"                                        # the rate is 3D: daily is ~50 MB per record
+region  = { lon = [-70.5, -70.0], lat = [42.0, 42.5] }
+depth   = [0.0, 20.0]                                 # m, [top, bottom] range of nominal layer centres
+rate    = 1.0                                         # e_juptake_no3, before the data_table scale (1e-6)
+active  = [["2018-04-01", "2018-06-30"]]

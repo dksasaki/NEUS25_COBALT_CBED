@@ -80,7 +80,8 @@
         imbalance_tolerance=1.0e-6
         as_param_cobalt='W92'
         do_cbed=.false.
-        do_external_source=.false.
+        ! not read: COBALT takes these two switches from configs/COBALT_input; kept equal to it
+        do_external_source=.true.
         do_external_sink=.false.
 /
 
